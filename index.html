@@ -46,6 +46,10 @@
   </script>
 
   <style>
+    html {
+      scroll-padding-top: 84px;
+    }
+          
     /* Subtle architectural grid background for the Hero section */
     .hero-grid-bg {
       background-color: #0F172A;
@@ -220,7 +224,7 @@
     </div>
   </header>
 
-  <main id="top">
+  <main>
     <!-- ===================================================================== -->
     <!-- 2. HERO SECTION + INTERACTIVE QUICK SERVICE ESTIMATE CARD             -->
     <!-- ===================================================================== -->
@@ -1022,8 +1026,17 @@
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <p>&copy; 2026 A B Building Maintenance. All rights reserved.</p>
-        <p>Al Alia, Ajman, UAE</p>
+        <p>
+          Al Alia, Ajman, UAE &bull; Website by
+          <a
+            href="https://arif-web-developer.netlify.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-slate-400 hover:text-amber-400 transition-colors font-medium"
+          >Mohd Arif</a>
+        </p>
       </div>
+
     </div>
   </footer>
 
@@ -1050,6 +1063,7 @@
     (function () {
       const WA_NUMBER = '971509611212';
 
+
       // 1. Mobile Navigation Drawer Toggle
       const mobileMenuBtn = document.getElementById('mobileMenuBtn');
       const mobileMenu = document.getElementById('mobileMenu');
@@ -1057,19 +1071,56 @@
       const menuIconClose = document.getElementById('menuIconClose');
 
       if (mobileMenuBtn && mobileMenu) {
-        const toggleMenu = (forceClose = false) => {
-          const isOpen = forceClose ? true : !mobileMenu.classList.contains('hidden');
-          mobileMenu.classList.toggle('hidden', isOpen);
-          menuIconOpen.classList.toggle('hidden', !isOpen);
-          menuIconClose.classList.toggle('hidden', isOpen);
-          mobileMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+        let menuOpenScrollY = 0;
+
+        const closeMenu = () => {
+          mobileMenu.classList.add('hidden');
+          menuIconOpen.classList.remove('hidden');
+          menuIconClose.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
         };
 
-        mobileMenuBtn.addEventListener('click', () => toggleMenu(false));
-        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-          link.addEventListener('click', () => toggleMenu(true));
+        const openMenu = () => {
+          mobileMenu.classList.remove('hidden');
+          menuIconOpen.classList.add('hidden');
+          menuIconClose.classList.remove('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'true');
+          menuOpenScrollY = window.scrollY;
+        };
+
+        mobileMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (mobileMenu.classList.contains('hidden')) {
+            openMenu();
+          } else {
+            closeMenu();
+          }
         });
+
+        mobileMenu.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', closeMenu);
+        });
+
+        document.addEventListener('click', (e) => {
+          if (
+            !mobileMenu.classList.contains('hidden') &&
+            !mobileMenu.contains(e.target) &&
+            !mobileMenuBtn.contains(e.target)
+          ) {
+            closeMenu();
+          }
+        });
+
+        window.addEventListener('scroll', () => {
+          if (
+            !mobileMenu.classList.contains('hidden') &&
+            Math.abs(window.scrollY - menuOpenScrollY) > 15
+          ) {
+            closeMenu();
+          }
+        }, { passive: true });
       }
+
 
       // 2. Hero Quick Service Estimate Form -> Opens Pre-Filled WhatsApp
       const quickEstimateForm = document.getElementById('quickEstimateForm');
